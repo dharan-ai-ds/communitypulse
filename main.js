@@ -8,60 +8,56 @@ import { ShaderPass } from 'https://unpkg.com/three@0.160.0/examples/jsm/postpro
 import { GammaCorrectionShader } from 'https://unpkg.com/three@0.160.0/examples/jsm/shaders/GammaCorrectionShader.js';
 import gsap from 'https://cdn.skypack.dev/gsap@3.12.5';
 
-const canvas = document.getElementById('scene');
 const scene = new THREE.Scene();
-scene.fog = new THREE.FogExp2(0x070914, 0.05);
+scene.fog = new THREE.FogExp2(0x030817, 0.032);
 
 const camera = new THREE.PerspectiveCamera(52, innerWidth / innerHeight, 0.1, 200);
-camera.position.set(0, 0, 7.5);
+camera.position.set(0, 0.1, 6.8);
 
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('scene'), antialias: true, alpha: true });
 renderer.setSize(innerWidth, innerHeight);
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.18;
+renderer.toneMappingExposure = 1.15;
 
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camera));
-composer.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.95, 0.6, 0.22));
-composer.addPass(new BokehPass(scene, camera, { focus: 7.5, aperture: 0.00016, maxblur: 0.01 }));
-const chromaticShader = {
-  uniforms: { tDiffuse: { value: null }, amount: { value: 0.0018 } },
+composer.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 1.1, 0.75, 0.2));
+composer.addPass(new BokehPass(scene, camera, { focus: 6.8, aperture: 0.00015, maxblur: 0.012 }));
+composer.addPass(new ShaderPass({
+  uniforms: { tDiffuse: { value: null }, amount: { value: 0.002 } },
   vertexShader: 'varying vec2 vUv; void main(){vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
   fragmentShader: `uniform sampler2D tDiffuse; uniform float amount; varying vec2 vUv;
-  void main(){
-    vec2 dir = vec2(vUv - 0.5) * amount;
-    float r = texture2D(tDiffuse, vUv + dir).r;
-    float g = texture2D(tDiffuse, vUv).g;
-    float b = texture2D(tDiffuse, vUv - dir).b;
-    gl_FragColor = vec4(r,g,b,1.0);
-  }`
-};
-composer.addPass(new ShaderPass(chromaticShader));
+  void main(){ vec2 o=(vUv-.5)*amount; gl_FragColor=vec4(texture2D(tDiffuse,vUv+o).r,texture2D(tDiffuse,vUv).g,texture2D(tDiffuse,vUv-o).b,1.); }`
+}));
 composer.addPass(new ShaderPass(GammaCorrectionShader));
 
-const ambient = new THREE.AmbientLight(0x7890ff, 0.55);
-const key = new THREE.DirectionalLight(0xdde8ff, 1.3);
-key.position.set(3, 5, 4);
-scene.add(ambient, key);
-
-new RGBELoader().load('https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/venice_sunset_1k.hdr', (hdr) => {
+new RGBELoader().load('https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/starmap_2020_1k.hdr', (hdr) => {
   hdr.mapping = THREE.EquirectangularReflectionMapping;
   scene.environment = hdr;
+  scene.background = hdr;
 });
 
+scene.add(new THREE.AmbientLight(0x92a9ff, 0.55));
+const rim = new THREE.DirectionalLight(0xd9e6ff, 1.6);
+rim.position.set(4, 5, 4);
+scene.add(rim);
+const fill = new THREE.PointLight(0x8bb5ff, 1.6, 25);
+fill.position.set(-4, -1, 2);
+scene.add(fill);
+
 const starGeo = new THREE.BufferGeometry();
-const count = 1500;
-const positions = new Float32Array(count * 3);
-for (let i = 0; i < count; i++) {
+const starCount = 2200;
+const pos = new Float32Array(starCount * 3);
+for (let i = 0; i < starCount; i++) {
   const i3 = i * 3;
-  positions[i3] = (Math.random() - 0.5) * 80;
-  positions[i3 + 1] = (Math.random() - 0.5) * 50;
-  positions[i3 + 2] = (Math.random() - 0.5) * 80;
+  pos[i3] = (Math.random() - 0.5) * 120;
+  pos[i3 + 1] = (Math.random() - 0.5) * 80;
+  pos[i3 + 2] = (Math.random() - 0.5) * 120;
 }
-starGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({ size: 0.08, color: 0xaac2ff, transparent: true, opacity: 0.8 }));
+starGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({ size: 0.09, color: 0xc6d8ff, transparent: true, opacity: 0.78 }));
 scene.add(stars);
 
 const [blobVert, blobFrag] = await Promise.all([
@@ -69,132 +65,121 @@ const [blobVert, blobFrag] = await Promise.all([
   fetch('./shaders/blob.frag.glsl').then((r) => r.text())
 ]);
 
-const makePhotoTexture = () => {
+function makeHeadTexture() {
   const c = document.createElement('canvas');
   c.width = 1024;
   c.height = 1024;
-  const x = c.getContext('2d');
-  const g = x.createLinearGradient(0, 0, c.width, c.height);
-  g.addColorStop(0, '#ced7ee');
-  g.addColorStop(1, '#364c7c');
-  x.fillStyle = g;
-  x.fillRect(0, 0, c.width, c.height);
-  x.fillStyle = '#ffffff';
-  x.font = '700 120px Outfit';
-  x.fillText('Dharaneeswaran .M', 80, 170);
-  x.font = '600 72px Outfit';
-  x.fillText('Replace with your photo in main.js', 80, 280);
+  const ctx = c.getContext('2d');
+  const grad = ctx.createRadialGradient(512, 360, 120, 512, 512, 560);
+  grad.addColorStop(0, '#f4f8ff');
+  grad.addColorStop(1, '#395c99');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, c.width, c.height);
+  ctx.fillStyle = 'rgba(255,255,255,.82)';
+  ctx.beginPath();
+  ctx.ellipse(520, 410, 230, 260, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = 'rgba(24,34,60,.5)';
+  ctx.fillRect(398, 360, 78, 24);
+  ctx.fillRect(536, 360, 78, 24);
+  ctx.fillRect(472, 366, 68, 8);
+  ctx.fillStyle = '#11213f';
+  ctx.font = '700 62px Outfit';
+  ctx.fillText('Dharaneeswaran .M', 220, 815);
   return new THREE.CanvasTexture(c);
-};
+}
 
-const blobMat = new THREE.ShaderMaterial({
+const liquidMat = new THREE.ShaderMaterial({
   uniforms: {
     uTime: { value: 0 },
     uMouse: { value: new THREE.Vector2() },
-    uPhoto: { value: makePhotoTexture() },
+    uPhoto: { value: makeHeadTexture() },
     uCamPos: { value: camera.position }
   },
   vertexShader: blobVert,
   fragmentShader: blobFrag
 });
-const blob = new THREE.Mesh(new THREE.IcosahedronGeometry(1.55, 64), blobMat);
-scene.add(blob);
 
-const projectData = [
-  { title: 'CommunityPulse', description: 'AI-powered civic issue analytics platform with map tracking and Firebase.', tech: 'React, Firebase, ML, Vercel', link: '#' },
-  { title: 'AI Farmers Market Access', description: 'Voice-enabled platform connecting farmers with buyers and secure payments.', tech: 'ML, Firebase, Full-stack, UPI', link: '#' },
-  { title: 'Nexus Connect', description: 'Alumni networking platform with AI persona chat and smart recommendations.', tech: 'MERN, AI, Cloud', link: '#' }
-];
+const core = new THREE.Mesh(new THREE.SphereGeometry(1.2, 160, 160), liquidMat);
+scene.add(core);
 
-const cards = [];
-const cardGroup = new THREE.Group();
-scene.add(cardGroup);
-
-const cardTex = (title, tech) => {
-  const c = document.createElement('canvas');
-  c.width = 1024; c.height = 640;
-  const ctx = c.getContext('2d');
-  const grad = ctx.createLinearGradient(0, 0, c.width, c.height);
-  grad.addColorStop(0, '#132140'); grad.addColorStop(1, '#35548d');
-  ctx.fillStyle = grad; ctx.fillRect(0, 0, c.width, c.height);
-  ctx.strokeStyle = 'rgba(191,219,255,.5)'; ctx.lineWidth = 6; ctx.strokeRect(12, 12, c.width - 24, c.height - 24);
-  ctx.fillStyle = '#fff'; ctx.font = '700 82px Outfit'; ctx.fillText(title, 60, 150);
-  ctx.font = '500 42px Outfit'; ctx.fillText(tech, 60, 240);
-  return new THREE.CanvasTexture(c);
-};
-
-projectData.forEach((p, i) => {
-  const angle = (i / projectData.length) * Math.PI * 2;
-  const m = new THREE.Mesh(
-    new THREE.PlaneGeometry(1.8, 1.1),
-    new THREE.MeshStandardMaterial({ map: cardTex(p.title, p.tech), emissive: '#5d8dff', emissiveIntensity: 0.12 })
-  );
-  m.position.set(Math.cos(angle) * 4.1, Math.sin(angle * 2.0) * 0.65, Math.sin(angle) * 4.1);
-  m.userData = p;
-  cardGroup.add(m);
-  cards.push(m);
-});
+const shell = new THREE.Mesh(
+  new THREE.TorusKnotGeometry(1.65, 0.44, 340, 36, 2, 3),
+  new THREE.MeshPhysicalMaterial({
+    color: new THREE.Color('#b7cbff'),
+    metalness: 1,
+    roughness: 0.02,
+    envMapIntensity: 3.2,
+    transparent: true,
+    opacity: 0.9,
+    clearcoat: 1,
+    clearcoatRoughness: 0
+  })
+);
+shell.scale.set(1.01, 1.23, 1.05);
+scene.add(shell);
 
 const mouse = new THREE.Vector2();
 addEventListener('pointermove', (e) => {
   mouse.x = (e.clientX / innerWidth) * 2 - 1;
   mouse.y = -(e.clientY / innerHeight) * 2 + 1;
-  blobMat.uniforms.uMouse.value.set(mouse.x, mouse.y);
+  liquidMat.uniforms.uMouse.value.copy(mouse);
 });
+
+const projects = {
+  communitypulse: {
+    title: 'CommunityPulse',
+    description: 'Civic issue analytics platform with AI summaries, smart maps, and realtime incident reporting.',
+    tech: 'React • Firebase • ML • Vercel'
+  },
+  nexus: {
+    title: 'Nexus Connect',
+    description: 'AI alumni networking with persona chat, interview practice, and intelligent job tools.',
+    tech: 'MERN • AI • Cloud'
+  }
+};
 
 const popup = document.getElementById('project-popup');
-const popupTitle = document.getElementById('popup-title');
-const popupDescription = document.getElementById('popup-description');
-const popupTech = document.getElementById('popup-tech');
-const popupLink = document.getElementById('popup-link');
-
-const raycaster = new THREE.Raycaster();
-addEventListener('click', () => {
-  raycaster.setFromCamera(mouse, camera);
-  const hit = raycaster.intersectObjects(cards)[0];
-  if (!hit) return;
-  const p = hit.object.userData;
-  popupTitle.textContent = p.title;
-  popupDescription.textContent = p.description;
-  popupTech.textContent = `Stack: ${p.tech}`;
-  popupLink.href = p.link;
-  popup.classList.remove('hidden');
-  gsap.to(camera.position, { duration: 1.15, x: hit.object.position.x * 0.65, y: hit.object.position.y * 0.5, z: 3.4, ease: 'power3.out' });
+document.querySelectorAll('.project-panel').forEach((el) => {
+  el.addEventListener('click', () => {
+    const data = projects[el.dataset.project];
+    document.getElementById('popup-title').textContent = data.title;
+    document.getElementById('popup-description').textContent = data.description;
+    document.getElementById('popup-tech').textContent = `Stack: ${data.tech}`;
+    popup.classList.remove('hidden');
+    gsap.to(camera.position, { duration: 1.2, x: el.classList.contains('left') ? -1.5 : 1.5, y: 0.3, z: 5.1, ease: 'power3.out' });
+  });
 });
-
 document.getElementById('close-popup').addEventListener('click', () => {
   popup.classList.add('hidden');
-  gsap.to(camera.position, { duration: 1.15, x: 0, y: 0, z: 7.5, ease: 'power3.out' });
+  gsap.to(camera.position, { duration: 1.2, x: 0, y: 0.1, z: 6.8, ease: 'power3.out' });
 });
 
-const targetCam = new THREE.Vector3();
 const clock = new THREE.Clock();
-
-function animate() {
+const target = new THREE.Vector3();
+function tick() {
   const t = clock.getElapsedTime();
-  blobMat.uniforms.uTime.value = t;
+  liquidMat.uniforms.uTime.value = t;
 
-  blob.rotation.y += 0.0032;
-  blob.rotation.x = Math.sin(t * 0.4) * 0.16;
-  blob.position.y = Math.sin(t * 1.2) * 0.15;
+  core.rotation.y += 0.003;
+  core.position.y = Math.sin(t * 1.1) * 0.12;
 
-  stars.rotation.y += 0.0005;
-  cardGroup.rotation.y += 0.0032;
-  cards.forEach((c, i) => {
-    c.lookAt(camera.position);
-    c.position.y = Math.sin(t + i) * 0.4;
-    c.scale.setScalar(1 + Math.sin(t * 2 + i) * 0.02);
-  });
+  shell.rotation.x = t * 0.22;
+  shell.rotation.y = t * 0.16;
+  shell.position.y = core.position.y;
 
-  targetCam.set(mouse.x * 0.35, mouse.y * 0.24, camera.position.z);
-  camera.position.x += (targetCam.x - camera.position.x) * 0.03;
-  camera.position.y += (targetCam.y - camera.position.y) * 0.03;
-  camera.lookAt(0, 0, 0);
+  stars.rotation.y += 0.0004;
+  stars.rotation.x = Math.sin(t * 0.1) * 0.05;
+
+  target.set(mouse.x * 0.35, mouse.y * 0.24 + 0.1, camera.position.z);
+  camera.position.x += (target.x - camera.position.x) * 0.03;
+  camera.position.y += (target.y - camera.position.y) * 0.03;
+  camera.lookAt(0, 0.1, 0);
 
   composer.render();
-  requestAnimationFrame(animate);
+  requestAnimationFrame(tick);
 }
-animate();
+tick();
 
 addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight;

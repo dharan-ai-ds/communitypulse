@@ -1,56 +1,38 @@
-# Liquid Chrome 3D Portfolio
+# Liquid Galaxy Portfolio (Reference-Matched)
 
-Production-style Three.js portfolio for **Dharaneeswaran .M** with:
+This build redesigns the portfolio to match the requested visual direction:
 
-- Liquid blob shader (vertex displacement + noise)
-- HDR environment reflection
-- Galaxy/starfield atmosphere
-- Orbiting 3D project cards
-- Glassmorphism UI
-- Popup project details + GSAP camera transitions
-- Cinematic post-processing: Bloom + DOF + Chromatic aberration
+- top-left cinematic nav
+- deep galaxy environment
+- center liquid chrome portrait/blob object
+- floating left/right glass project panels
+- premium glow, blur, and post-processing
 
-## File structure
+## Tech
 
-```txt
-.
-├── index.html
-├── main.js
-├── style.css
-├── shaders/
-│   ├── blob.vert.glsl
-│   └── blob.frag.glsl
-└── textures/
-```
+- Three.js + GLSL custom shaders
+- GSAP camera transitions
+- EffectComposer pipeline (Bloom + DOF + Chromatic Aberration)
 
-## Run locally
-
-Use any static server (needed for shader `fetch`):
+## Run
 
 ```bash
 python3 -m http.server 4173
 ```
 
-Then open `http://localhost:4173`.
+Open: `http://localhost:4173`
 
-## Customize photo
+## Customize
 
-In `main.js`, replace `makePhotoTexture()` with an image texture:
+- Replace center portrait texture in `main.js` (`makeHeadTexture()`) with your real photo texture.
+- Edit project card text in `index.html` and popup data in `main.js`.
 
-```js
-const photoTexture = new THREE.TextureLoader().load('./textures/profile.jpg');
-blobMat.uniforms.uPhoto.value = photoTexture;
+## Files
+
+```txt
+index.html
+style.css
+main.js
+shaders/blob.vert.glsl
+shaders/blob.frag.glsl
 ```
-
-Add your photo in `textures/profile.jpg`.
-
-## Customize projects
-
-Update the `projectData` array in `main.js` with title, description, stack, and links.
-
-## Deploy
-
-- Push to GitHub
-- Deploy with Vercel / Netlify as a static site
-- Ensure all files are kept in root and `shaders/` path remains unchanged
-

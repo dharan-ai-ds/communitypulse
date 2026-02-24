@@ -3,79 +3,68 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Dharaneeswaran .M | Liquid Chrome Portfolio</title>
+    <title>Dharaneeswaran .M | Liquid Galaxy Portfolio</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
-      rel="stylesheet"
-    />
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
     <canvas id="scene"></canvas>
+    <div class="nebula-overlay"></div>
 
-    <header class="glass nav-shell">
-      <div class="brand">Dharaneeswaran .M</div>
-      <nav>
-        <a href="#hero">Home</a>
-        <a href="#about">About</a>
-        <a href="#projects">Projects</a>
-        <a href="#skills">Skills</a>
-        <a href="#contact">Contact</a>
-      </nav>
+    <header class="top-nav">
+      <a class="active" href="#hero">Home</a>
+      <a href="#about">About</a>
+      <a href="#projects">Projects</a>
+      <a href="#contact">Contact</a>
     </header>
 
-    <main id="smooth-scroll">
-      <section id="hero" class="panel hero-panel">
-        <div class="glass hero-copy">
-          <p class="kicker">AI + Full-Stack Developer</p>
-          <h1>Building civic-tech and AI products with cinematic experiences.</h1>
-          <p>
-            I am Dharaneeswaran (Dharan), an AI & Data Science developer focused on impactful products,
-            immersive interfaces, and real-world problem solving.
-          </p>
+    <section id="hero" class="hero-layout">
+      <article class="project-panel left glass" data-project="communitypulse">
+        <div class="thumb thumb-dashboard"></div>
+        <h3>CommunityPulse</h3>
+        <p>AI civic issue analytics with smart map, anomaly insights, and realtime public reporting.</p>
+        <div class="panel-links">
+          <button>View Demo</button>
+          <button>Source</button>
         </div>
+      </article>
+
+      <article class="project-panel right glass" data-project="nexus">
+        <div class="thumb thumb-nexus"></div>
+        <h3>Nexus Connect</h3>
+        <p>AI alumni persona chat, interview practice, and intelligent recommendations at scale.</p>
+        <div class="panel-links">
+          <button>View Demo</button>
+          <button>Source</button>
+        </div>
+      </article>
+    </section>
+
+    <main id="content">
+      <section id="about" class="content-panel glass">
+        <h2>About</h2>
+        <p>
+          I build AI + full-stack experiences across civic-tech, alumni intelligence systems, and mobile applications.
+          My work combines machine learning with polished interactive UI for real users.
+        </p>
       </section>
 
-      <section id="about" class="panel">
-        <div class="glass content-card">
-          <h2>About</h2>
-          <p>
-            Chennai-based developer with hands-on work in TensorFlow Lite, Android development, and
-            full-stack deployment using Firebase, Node.js, and modern web tooling.
-          </p>
-          <p>
-            Internships include AI-ML Virtual Internship and Android Developer Virtual Internship through
-            EduSkills, backed by Google for Developers.
-          </p>
-        </div>
+      <section id="projects" class="content-panel glass">
+        <h2>Projects</h2>
+        <ul>
+          <li>CommunityPulse — React, Firebase, ML, Vercel</li>
+          <li>AI Farmers Market Access — Full-stack, ML, UPI</li>
+          <li>Nexus Connect — AI Persona Chat, Interview Tools</li>
+        </ul>
       </section>
 
-      <section id="projects" class="panel">
-        <div class="glass content-card narrow">
-          <h2>Featured Projects (3D Orbit)</h2>
-          <p>Click the floating project cards in the 3D scene to open details.</p>
-        </div>
-      </section>
-
-      <section id="skills" class="panel">
-        <div class="glass content-card">
-          <h2>Skills</h2>
-          <div class="chip-grid">
-            <span>Python</span><span>SQL</span><span>C++</span><span>Java</span><span>React</span><span>Next.js</span>
-            <span>TensorFlow</span><span>Node.js</span><span>Express.js</span><span>Flask</span><span>Firebase</span><span>MongoDB</span>
-          </div>
-        </div>
-      </section>
-
-      <section id="contact" class="panel">
-        <div class="glass content-card">
-          <h2>Contact</h2>
-          <p>Email: <a href="mailto:dharanvms@gmail.com">dharanvms@gmail.com</a></p>
-          <p>Phone: <a href="tel:+919994155434">+91 99941 555434</a></p>
-          <p>Location: Chennai, India</p>
-        </div>
+      <section id="contact" class="content-panel glass">
+        <h2>Contact</h2>
+        <p>Email: <a href="mailto:dharanvms@gmail.com">dharanvms@gmail.com</a></p>
+        <p>Phone: <a href="tel:+919994155434">+91 99941 555434</a></p>
+        <p>Chennai, India</p>
       </section>
     </main>
 
@@ -85,7 +74,6 @@
         <h3 id="popup-title"></h3>
         <p id="popup-description"></p>
         <p id="popup-tech"></p>
-        <a id="popup-link" target="_blank" rel="noreferrer">Open Project</a>
       </div>
     </aside>
 
