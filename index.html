@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dharaneeswaran .M | Liquid Chrome Portfolio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <canvas id="scene"></canvas>
+
+    <header class="glass nav-shell">
+      <div class="brand">Dharaneeswaran .M</div>
+      <nav>
+        <a href="#hero">Home</a>
+        <a href="#about">About</a>
+        <a href="#projects">Projects</a>
+        <a href="#skills">Skills</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </header>
+
+    <main id="smooth-scroll">
+      <section id="hero" class="panel hero-panel">
+        <div class="glass hero-copy">
+          <p class="kicker">AI + Full-Stack Developer</p>
+          <h1>Building civic-tech and AI products with cinematic experiences.</h1>
+          <p>
+            I am Dharaneeswaran (Dharan), an AI & Data Science developer focused on impactful products,
+            immersive interfaces, and real-world problem solving.
+          </p>
+        </div>
+      </section>
+
+      <section id="about" class="panel">
+        <div class="glass content-card">
+          <h2>About</h2>
+          <p>
+            Chennai-based developer with hands-on work in TensorFlow Lite, Android development, and
+            full-stack deployment using Firebase, Node.js, and modern web tooling.
+          </p>
+          <p>
+            Internships include AI-ML Virtual Internship and Android Developer Virtual Internship through
+            EduSkills, backed by Google for Developers.
+          </p>
+        </div>
+      </section>
+
+      <section id="projects" class="panel">
+        <div class="glass content-card narrow">
+          <h2>Featured Projects (3D Orbit)</h2>
+          <p>Click the floating project cards in the 3D scene to open details.</p>
+        </div>
+      </section>
+
+      <section id="skills" class="panel">
+        <div class="glass content-card">
+          <h2>Skills</h2>
+          <div class="chip-grid">
+            <span>Python</span><span>SQL</span><span>C++</span><span>Java</span><span>React</span><span>Next.js</span>
+            <span>TensorFlow</span><span>Node.js</span><span>Express.js</span><span>Flask</span><span>Firebase</span><span>MongoDB</span>
+          </div>
+        </div>
+      </section>
+
+      <section id="contact" class="panel">
+        <div class="glass content-card">
+          <h2>Contact</h2>
+          <p>Email: <a href="mailto:dharanvms@gmail.com">dharanvms@gmail.com</a></p>
+          <p>Phone: <a href="tel:+919994155434">+91 99941 555434</a></p>
+          <p>Location: Chennai, India</p>
+        </div>
+      </section>
+    </main>
+
+    <aside id="project-popup" class="popup hidden" aria-hidden="true">
+      <div class="glass popup-inner">
+        <button id="close-popup" aria-label="Close">✕</button>
+        <h3 id="popup-title"></h3>
+        <p id="popup-description"></p>
+        <p id="popup-tech"></p>
+        <a id="popup-link" target="_blank" rel="noreferrer">Open Project</a>
+      </div>
+    </aside>
+
+    <script type="module" src="main.js"></script>
+  </body>
+</html>
